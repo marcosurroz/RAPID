@@ -144,7 +144,7 @@ if(inv>0)continue;if(dx<hw*.8){crash(e);if(st==='crash')break;continue}
 if(dx<hw&&!e.gr){e.gr=1;shake=.55;sfx('graze');playerX+=Math.sign(playerX-e.x)*.04;burst(p.x+Math.sign(e.x-playerX)*rw*.2,p.y-rw*.1,['#ffd23f','#fff'],10,240)}}}
 const CG=()=>{try{const S=window.CrazyGames&&window.CrazyGames.SDK;return S&&S.environment!=='disabled'?S:null}catch(e){return null}};
 let sdkReady=false,adBusy=false;
-(async()=>{const S=CG();if(!S)return;try{await S.init();sdkReady=true;S.game.loadingStop&&S.game.loadingStop()}catch(e){}})();
+(async()=>{const S=CG();if(!S)return;try{await S.init();sdkReady=true;const ap=st2=>{muted=!!(st2&&st2.muteAudio);if(mg&&!adBusy)mg.gain.value=muted?0:.8};ap(S.game.settings);if(S.game.addSettingsChangeListener)S.game.addSettingsChangeListener(ap);S.game.loadingStop&&S.game.loadingStop()}catch(e){}})();
 function gp(on){try{const S=CG();if(S&&sdkReady)on?S.game.gameplayStart():S.game.gameplayStop()}catch(e){}}
 function adMsg(t){const n=$('nb');n.textContent=t;setTimeout(()=>{if(st==='over')n.textContent=newB?'NEW RECORD!':''},2500)}
 let adDisabled=false,offerSkip=0;
