@@ -22,7 +22,8 @@ h1{margin:0;font-size:21cqw;padding-right:2cqw;font-style:italic;letter-spacing:
 </style></head><body>
 <div id="g"><canvas id="c"></canvas>
 <div class="ov" id="st"><h1>RAPID</h1><div class="sub">ENDLESS HIGHWAY</div><div class="hint">MANTÉN PULSADO<br>◀ IZQUIERDA · DERECHA ▶<br>Esquiva el tráfico · recoge monedas</div><button class="btn">JUGAR</button></div>
-<div class="ov h" id="go"><div class="lb">CHOQUE</div><div class="big" id="gd">0 m</div><div class="row"><div><div class="lb">PUNTOS</div><div id="gs" style="font-size:8cqw">0</div></div><div><div class="lb">BEST</div><div id="gb" style="font-size:8cqw">0</div></div></div><div id="nb"></div><button class="btn2" id="ad">▶ VER ANUNCIO · CONTINUAR</button><button class="btn" id="rs">RESTART</button></div>
+<div class="ov h" id="go"><div class="lb">CHOQUE</div><div class="big" id="gd">0 m</div><div class="row"><div><div class="lb">PUNTOS</div><div id="gs" style="font-size:8cqw">0</div></div><div><div class="lb">BEST</div><div id="gb" style="font-size:8cqw">0</div></div></div><div id="nb"></div><button class="btn2" id="ad">▶ VER ANUNCIO · CONTINUAR</button><button class="btn2" id="cc">🪙 CONTINUAR · 10 MONEDAS</button><button class="btn" id="rs">RESTART</button></div>
+<div class="ov h" id="aw" style="background:rgba(0,0,0,.65);z-index:9"><div class="lb">CARGANDO ANUNCIO…</div></div>
 
 </div>
 <script>
@@ -122,7 +123,7 @@ function crash(e){const p=pp();
 if(shield){shield=0;shake=.8;flash=.5;burst(p.x,p.y-rw*.2,['#5cf','#fff','#8ff'],30,260);sfx('break');if(e)e.z=-99;return}
 st='crash';gp(0);crashT=0;shake=1.4;flash=.9;burst(p.x,p.y-rw*.15,['#ff9d2e','#ffd23f','#ff3b3b','#fff'],70,380);sfx('crash');
 const sc=score();if(sc>best){best=sc;newB=1;try{localStorage.setItem('drive_best',best)}catch(e){}}
-setTimeout(()=>{$('gd').textContent=(dist|0)+' m';$('gs').textContent=sc;$('gb').textContent=best;$('nb').textContent=newB?'¡NUEVO RÉCORD!':'';$('ad').style.display=used?'none':'';$('go').classList.remove('h');st='over';overT=performance.now()},450)}
+setTimeout(()=>{$('gd').textContent=(dist|0)+' m';$('gs').textContent=sc;$('gb').textContent=best;$('nb').textContent=newB?'¡NUEVO RÉCORD!':'';refreshOffers();$('go').classList.remove('h');st='over';overT=performance.now()},450)}
 let overT=0;
 function start(){initAudio();if(AC)AC.resume();$('st').classList.add('h');reset(true);st='play';gp(1)}
 function restart(){if(performance.now()-overT<300)return;$('go').classList.add('h');reset(true);st='play';gp(1)}
@@ -146,11 +147,17 @@ let sdkReady=false,adBusy=false;
 (async()=>{const S=CG();if(!S)return;try{await S.init();sdkReady=true;S.game.loadingStop&&S.game.loadingStop()}catch(e){}})();
 function gp(on){try{const S=CG();if(S&&sdkReady)on?S.game.gameplayStart():S.game.gameplayStop()}catch(e){}}
 function adMsg(t){const n=$('nb');n.textContent=t;setTimeout(()=>{if(st==='over')n.textContent=newB?'\u00a1NUEVO R\u00c9CORD!':''},2500)}
-function showRewardedAd(cb){const S=CG();if(!S||!sdkReady||adBusy){adMsg('Anuncio no disponible ahora');return}
-adBusy=true;const g0=mg?mg.gain.value:0;
-const end=()=>{adBusy=false;if(mg)mg.gain.value=muted?0:.8};
-S.ad.requestAd('rewarded',{adStarted:()=>{if(mg)mg.gain.value=0},adFinished:()=>{end();cb()},adError:()=>{end();adMsg('Anuncio no disponible ahora')}})}
-$('ad').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();showRewardedAd(()=>{used=1;newB=0;E=E.filter(q=>q.sc||q.z>90||q.z<-5);playerX=Math.max(-.75,Math.min(.75,playerX));steer=0;shield=1;inv=2.5;slow=1;shake=0;flash=0;$('go').classList.add('h');st='play';gp(1)})});
+let adDisabled=false,offerSkip=0;
+function refreshOffers(){const can=!used&&(dist|0)>=300;let adOK=can&&!adDisabled&&!!CG()&&sdkReady;if(offerSkip>0){offerSkip--;adOK=false}
+$('ad').style.display=adOK?'':'none';$('cc').style.display=(!used&&coins>=10)?'':'none'}
+function continueRun(){used=1;newB=0;E=E.filter(q=>q.sc||q.z>90||q.z<-5);playerX=Math.max(-.75,Math.min(.75,playerX));steer=0;shield=1;inv=2.5;slow=1;shake=0;flash=0;$('go').classList.add('h');st='play';gp(1);toast={t:'\u00a1CONTIN\u00daS!',l:2};popup('ESCUDO','#5cf')}
+function showRewardedAd(cb){const S=CG();if(!S||!sdkReady||adBusy){$('ad').style.display='none';adMsg('Anuncio no disponible, int\u00e9ntalo m\u00e1s tarde');return}
+adBusy=true;$('aw').classList.remove('h');
+const end=()=>{adBusy=false;$('aw').classList.add('h');if(mg)mg.gain.value=muted?0:.8};
+S.ad.requestAd('rewarded',{adStarted:()=>{if(mg)mg.gain.value=0},adFinished:()=>{end();cb()},
+adError:e=>{end();const code=e&&(e.code||e);$('ad').style.display='none';if(code==='adblock'){adDisabled=true;adMsg('Bloqueador de anuncios detectado: continuar con anuncio no disponible')}else adMsg('Anuncio no disponible, int\u00e9ntalo m\u00e1s tarde')}})}
+$('ad').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();showRewardedAd(()=>{offerSkip=1;continueRun()})});
+$('cc').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(used||coins<10)return;coins-=10;continueRun()});
 /* ---------- RENDER ---------- */
 function proj(x,z){const p=K/(z+K);return[cx+(x-camX+cvd(z))*rw*p,hz+(Hb-hz)*p,p]}
 function rect(a,b,w,h,c){X.fillStyle=c;X.fillRect(a,b,w,h)}
